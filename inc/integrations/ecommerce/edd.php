@@ -25,20 +25,20 @@ if(get_option('cfturnstile_edd_checkout')) {
 		// Check if already validated (cache-friendly, no PHP session)
 		if( cfturnstile_get_verified( 'cfturnstile_edd_checkout_checked' ) ) {
 			cfturnstile_clear_verified( 'cfturnstile_edd_checkout_checked' );
+			$GLOBALS['cfturnstile_edd_checkout_passed'] = true;
 			return;
 		}
 		// Get guest only
 		$guest = esc_attr( get_option('cfturnstile_edd_guest_only') );
-		// Check
+		// Check (with or without edd-process-checkout-nonce: EDD only logs a missing nonce, so leaving it out must not skip)
 		if( !$guest || ( $guest && !is_user_logged_in() ) ) {
-			if(isset( $_POST['edd-process-checkout-nonce'] ) && wp_verify_nonce( sanitize_text_field($_POST['edd-process-checkout-nonce']), 'edd-process-checkout' )) {
-				$check = cfturnstile_check('', 'edd-checkout');
-				$success = $check['success'];
-				if($success != true) {
-					edd_set_error( 'cfturnstile_error', cfturnstile_failed_message() );
-				} else {
-					cfturnstile_set_verified( 'cfturnstile_edd_checkout_checked' );
-				}
+			$check = cfturnstile_check('', 'edd-checkout');
+			$success = $check['success'];
+			if($success != true) {
+				edd_set_error( 'cfturnstile_error', cfturnstile_failed_message() );
+			} else {
+				$GLOBALS['cfturnstile_edd_checkout_passed'] = true;
+				cfturnstile_set_verified( 'cfturnstile_edd_checkout_checked' );
 			}
 		}
 	}
@@ -65,22 +65,34 @@ if(get_option('cfturnstile_edd_login')) {
 // EDD Default Login Check
 add_filter('cfturnstile_wp_login_checks','cfturnstile_edd_default_login_check');
 function cfturnstile_edd_default_login_check( $skip = false ) {
-    // Return true while an EDD purchase process is logging the customer in.
+    // Return true while an EDD purchase process is logging the customer in, but only once this request passed the
+    // EDD checkout check, or for the account EDD has just created. Anyone can post edd_action=purchase with credentials.
     // doing_action(), not did_action(): any edd_action can be fired on /wp-login.php, so did_action() would skip its login.
     return $skip || (
-        doing_action( 'edd_purchase' ) ||
-        doing_action( 'edd_straight_to_gateway' ) ||
-        doing_action( 'edd_free_download_process' )
+        ( doing_action( 'edd_purchase' ) || doing_action( 'wp_ajax_edd_process_checkout' ) || doing_action( 'wp_ajax_nopriv_edd_process_checkout' )
+            || doing_action( 'edd_straight_to_gateway' ) || doing_action( 'edd_free_download_process' ) )
+        && ( ! empty( $GLOBALS['cfturnstile_edd_checkout_passed'] ) || ! empty( $GLOBALS['cfturnstile_edd_new_user_login'] ) )
     );
 }
+// EDD passes the ID of the account it has just created, and 0 for a typed username and password
+add_action( 'edd_pre_log_user_in', 'cfturnstile_edd_pre_log_user_in', 10, 1 );
+function cfturnstile_edd_pre_log_user_in( $user_id ) {
+    $GLOBALS['cfturnstile_edd_new_user_login'] = $user_id > 0 && did_action( 'user_register' );
+}
 
-// EDD Login Form: skip the WP login check only inside EDD's own login handler (edd_action=user_login).
-// The EDD Login check above verifies it when enabled. A public edd_login_nonce must never skip any other login.
+// EDD Login Form: with the EDD Login check off, the WP login check verifies it (unless set to wp-login.php only), so show the widget.
+if ( ! function_exists( 'cfturnstile_edd_login_check' ) && get_option( 'cfturnstile_login' ) && ! get_option( 'cfturnstile_login_only', 0 ) ) {
+    add_action( 'edd_login_fields_after', 'cfturnstile_field_edd_login' );
+}
+
+// EDD Login Form: skip the WP login check only inside EDD's own login handler (edd_action=user_login), and only while
+// the EDD Login check above verifies it. A public edd_login_nonce must never skip any other login.
 // Also skip inside EDD's registration handler, which only logs in the account it has just created.
 add_filter('cfturnstile_wp_login_checks', 'cfturnstile_edd_skip_wp_login_check', 10, 1);
 function cfturnstile_edd_skip_wp_login_check( $skip ) {
     if (
-        doing_action( 'edd_user_login' )
+        function_exists( 'cfturnstile_edd_login_check' )
+        && doing_action( 'edd_user_login' )
         && isset( $_POST['edd_login_nonce'] )
         && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['edd_login_nonce'] ) ), 'edd-login-nonce' )
     ) {

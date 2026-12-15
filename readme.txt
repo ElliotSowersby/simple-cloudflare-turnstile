@@ -212,18 +212,24 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 == Changelog ==
 
 = Version 1.45.2 - 15th December 2026 =
-- Fix: With WP User Frontend active and the "WordPress Reset Password" option enabled, admins can send password reset links from wp-admin again ("Send password reset" on the Users screen and "Send Reset Link" on a user's profile). These failed with "Please verify that you are human". The WP User Frontend lost password page and login widget are still protected.
-- Fix: With WP User Frontend active, the WooCommerce lost password form now works as it does without it. It was checked a second time with the same Turnstile response, which failed, and it was blocked when the "WooCommerce Reset Password" option was off, as that form then has no widget.
-- Tweak: The WP User Frontend login widget's lost password form now shows the Turnstile error message when the check fails, where it showed nothing before.
+- Tweak: The WP User Frontend login widget's lost password form now shows the Turnstile error message.
+- Tweak: WooPayments and Stripe express payments (Apple Pay, Google Pay, Link) on the WooCommerce block checkout are no longer skipped automatically. To allow them on product or cart pages, select the payment method under "Payment Methods to Skip". The "cfturnstile_skip_on_express_pay" filter now defaults to false.
+- Tweak: The EDD login form now shows the widget and is checked while the "WordPress Login" option is enabled, unless it is set to only enable on wp-login.php.
+- Fix: Fixed admins being unable to send password reset links from wp-admin with WP User Frontend active.
+- Fix: Fixed the WooCommerce lost password form failing with WP User Frontend active.
+- Fix: Fixed EDD checkout logins failing with "Invalid username or password" when the "WordPress Login" and "EDD Checkout" options were both enabled.
+- Security: Fixed a Turnstile bypass on the WooCommerce block checkout with a fake express payment marker. Thanks to Patchstack.
+- Security: Fixed a Turnstile bypass on the WordPress login check through the EDD checkout and EDD login forms. Thanks to Patchstack.
+- Security: Fixed the "EDD Checkout" check being skipped when the checkout nonce was left out. Thanks to Patchstack.
 
 = Version 1.45.1 - 10th December 2026 =
-- Fix: Fixed social logins that create the WooCommerce customer when the visitor returns from Google, Facebook etc. failing for new customers while the "WooCommerce Registration" option was enabled. Existing customers could still log in. The WooCommerce registration check now skips GET requests, as the WooCommerce registration form is always sent as a POST. GET requests that have the email being registered in the URL are still checked.
-- Fix: Ultimate Member login forms that check the password with Wordfence Login Security first (e.g. "JDITC Add Wordfence 2FA to Ultimate Member") can now send the same Turnstile response with the form afterwards, so visitors only need one challenge. When that Wordfence check passes with a correct password, the Ultimate Member login accepts the response it verified once, for the same account only, within 5 minutes. A wrong password or 2FA code uses it up.
-- Fix: With the reCAPTCHA failsafe in use, a reCAPTCHA response that already passed is now remembered in the same way as a Turnstile token. This fixes logins on wp-login.php with Wordfence 2FA failing while Cloudflare was unreachable, as the response was verified a second time when the form was sent.
-- Fix: Fixed the WP User Frontend login form failing while Cloudflare was unreachable and the reCAPTCHA failsafe was shown. WP User Frontend checked the reCAPTCHA response with its own reCAPTCHA keys and stopped the login, often with a blank page saying "To use reCAPTCHA you must get an API key".
-- Dev: Added the "cfturnstile_woo_register_checks" filter, to skip the WooCommerce registration check for other plugins that create customers without a form, such as a social login over AJAX.
-- Dev: Added the "cfturnstile_wp_login_verified" action, run when the WordPress login check passes for a correct username and password, and the "cfturnstile_um_wordfence_preflight_supported()" function, which add-ons can check with function_exists() before reusing the response.
-- Security: Fixed submitted values being able to run shortcodes when a Jetpack form was shown again after a failed Turnstile check. Thanks to sec0x1 and Patchstack.
+- Fix: Fixed social logins failing for new WooCommerce customers when the "WooCommerce Registration" option was enabled.
+- Fix: Ultimate Member logins with Wordfence 2FA (e.g. "JDITC Add Wordfence 2FA to Ultimate Member") now only need one Turnstile challenge.
+- Fix: Fixed wp-login.php logins with Wordfence 2FA failing when the reCAPTCHA failsafe was in use.
+- Fix: Fixed the WP User Frontend login form failing when the reCAPTCHA failsafe was in use.
+- Dev: Added the "cfturnstile_woo_register_checks" filter.
+- Dev: Added the "cfturnstile_wp_login_verified" action and the "cfturnstile_um_wordfence_preflight_supported()" function.
+- Security: Fixed a shortcode injection issue in Jetpack forms after a failed Turnstile check. Thanks to sec0x1 and Patchstack.
 
 = Version 1.45.0 - 9th December 2026 =
 - New: Added a Breakdance integration. The new "Enable on all Breakdance Forms" option adds Turnstile to every Breakdance "Form Builder" form, and the Breakdance "Login Form", "Register Form" and "Forgot Password Form" elements can now be protected too.
