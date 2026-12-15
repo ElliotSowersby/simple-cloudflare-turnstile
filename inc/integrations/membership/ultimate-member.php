@@ -34,14 +34,10 @@ function cfturnstile_um_check( $args, $form_data = array() ) {
   $is_login = cfturnstile_um_is_login_context( $form_data );
   $verified_key = cfturnstile_um_verified_key( $form_data );
 
-  // Check if already validated (cache-friendly, no PHP session)
-  // Login only remembers a pass for this request: UM checks the password after this (priority 10),
-  // so a stored flag would let one token cover any number of password guesses.
-  if ( $is_login ) {
-    if ( ! empty( $GLOBALS['cfturnstile_um_login_passed'] ) ) {
-      return;
-    }
-  } elseif ( cfturnstile_get_verified( $verified_key ) ) {
+  // Check if already validated in this request.
+  // A pass is never stored across requests: UM fires each of these hooks once per submission,
+  // so a stored flag would only let one token cover more logins, registrations or reset emails.
+  if ( ! empty( $GLOBALS['cfturnstile_um_passed'][ $verified_key ] ) ) {
     return;
   }
 
@@ -52,7 +48,7 @@ function cfturnstile_um_check( $args, $form_data = array() ) {
 
   // The Wordfence login check that ran just before this form was sent already verified this token (once only).
   if ( $is_login && cfturnstile_um_consume_wordfence_preflight( $args ) ) {
-    $GLOBALS['cfturnstile_um_login_passed'] = true;
+    $GLOBALS['cfturnstile_um_passed'][ $verified_key ] = true;
     $GLOBALS['cfturnstile_um_login_verified'] = true;
     return;
   }
@@ -67,11 +63,9 @@ function cfturnstile_um_check( $args, $form_data = array() ) {
         cfturnstile_um_block_login_validation();
       }
     } else {
+      $GLOBALS['cfturnstile_um_passed'][ $verified_key ] = true;
       if ( $is_login ) {
-        $GLOBALS['cfturnstile_um_login_passed'] = true;
         $GLOBALS['cfturnstile_um_login_verified'] = true;
-      } else {
-        cfturnstile_set_verified( $verified_key );
       }
     }
   } else {

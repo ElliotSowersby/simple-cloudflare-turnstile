@@ -221,6 +221,7 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 - Security: Fixed a Turnstile bypass on the WooCommerce block checkout with a fake express payment marker. Thanks to Patchstack.
 - Security: Fixed a Turnstile bypass on the WordPress login check through the EDD checkout and EDD login forms. Thanks to Patchstack.
 - Security: Fixed the "EDD Checkout" check being skipped when the checkout nonce was left out. Thanks to Patchstack.
+- Security: Fixed a single Turnstile response being accepted again for 10 seconds on the Ultimate Member registration and password reset forms.
 
 = Version 1.45.1 - 10th December 2026 =
 - Fix: Fixed social logins failing for new WooCommerce customers when the "WooCommerce Registration" option was enabled.
