@@ -90,14 +90,54 @@ function cfturnstile_wpuf_check_register( $validation_error ) {
 */
 if(get_option('cfturnstile_reset')) {
     remove_action('lostpassword_post','cfturnstile_wp_reset_check', 10, 1);
-    add_action('lostpassword_post','cfturnstile_wpuf_check_reset', 20);
+    add_action('lostpassword_post','cfturnstile_wpuf_check_reset', 20, 1);
 }
-// Function to check forms
-function cfturnstile_wpuf_check_reset() {
+/**
+ * Whether the lost password check should leave this request alone.
+ *
+ * This check replaces the WordPress one, but it runs on every "lostpassword_post", which also fires
+ * when retrieve_password() is called for reasons that have no widget.
+ *
+ * @return bool
+ */
+function cfturnstile_wpuf_skip_reset_check() {
+    // WP User Frontend's login widget sends its lost password form to admin-ajax.php. That form has the widget, so it is checked.
+    if ( wp_doing_ajax() && isset( $_REQUEST['action'] ) && 'wpuf_lost_password' === $_REQUEST['action'] ) {
+        return false;
+    }
+
+    // A signed-in user sending a reset link from wp-admin: Users > "Send password reset", or "Send Reset Link" on a profile.
+    if ( is_admin() && is_user_logged_in() ) {
+        return true;
+    }
+
+    // A WooCommerce lost password submission is cfturnstile_woo_reset_check()'s to handle. Checking here as well
+    // would spend the single-use token twice.
+    if ( function_exists('cfturnstile_is_woo_lost_password_request') && cfturnstile_is_woo_lost_password_request() ) {
+        return true;
+    }
+
+    return false;
+}
+
+/**
+ * Check the lost password forms: WordPress, WP User Frontend's page and its login widget.
+ *
+ * @param WP_Error|null $errors Passed by the login widget and WordPress, not by WP User Frontend's page.
+ */
+function cfturnstile_wpuf_check_reset( $errors = null ) {
+    if ( cfturnstile_wpuf_skip_reset_check() ) {
+        return;
+    }
     if(!cfturnstile_whitelisted()) {
         $check = cfturnstile_check('', 'wordpress-reset');
         $success = $check['success'];
         if($success != true) {
+            // The login widget shows these errors; a wp_die() page there would leave its form with no message.
+            if ( wp_doing_ajax() && is_wp_error( $errors ) ) {
+                $errors->add( 'cfturnstile_error', cfturnstile_failed_message() );
+                return;
+            }
             wp_die( '<p><strong>' . esc_html__( 'ERROR:', 'simple-cloudflare-turnstile' ) . '</strong> ' . cfturnstile_failed_message() . '</p>', 'simple-cloudflare-turnstile', array( 'response'  => 403, 'back_link' => 1, ) );
         } else {
             $nonce = wp_create_nonce( 'cfturnstile_login_check' );

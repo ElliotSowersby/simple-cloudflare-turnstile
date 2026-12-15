@@ -211,6 +211,11 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 
 == Changelog ==
 
+= Version 1.45.2 - 15th December 2026 =
+- Fix: With WP User Frontend active and the "WordPress Reset Password" option enabled, admins can send password reset links from wp-admin again ("Send password reset" on the Users screen and "Send Reset Link" on a user's profile). These failed with "Please verify that you are human". The WP User Frontend lost password page and login widget are still protected.
+- Fix: With WP User Frontend active, the WooCommerce lost password form now works as it does without it. It was checked a second time with the same Turnstile response, which failed, and it was blocked when the "WooCommerce Reset Password" option was off, as that form then has no widget.
+- Tweak: The WP User Frontend login widget's lost password form now shows the Turnstile error message when the check fails, where it showed nothing before.
+
 = Version 1.45.1 - 10th December 2026 =
 - Fix: Fixed social logins that create the WooCommerce customer when the visitor returns from Google, Facebook etc. failing for new customers while the "WooCommerce Registration" option was enabled. Existing customers could still log in. The WooCommerce registration check now skips GET requests, as the WooCommerce registration form is always sent as a POST. GET requests that have the email being registered in the URL are still checked.
 - Fix: Ultimate Member login forms that check the password with Wordfence Login Security first (e.g. "JDITC Add Wordfence 2FA to Ultimate Member") can now send the same Turnstile response with the form afterwards, so visitors only need one challenge. When that Wordfence check passes with a correct password, the Ultimate Member login accepts the response it verified once, for the same account only, within 5 minutes. A wrong password or 2FA code uses it up.
