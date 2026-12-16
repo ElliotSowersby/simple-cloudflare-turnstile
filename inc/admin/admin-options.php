@@ -1033,7 +1033,7 @@ function cfturnstile_settings_page() {
 						<td colspan="2"
 						style="padding: 20px 0 0 0;">
 							<i style="font-size: 10px;">
-								<?php echo esc_html__('Note: "Express Checkout" payments (e.g. Apple Pay, Google Pay, Link) are checked like any other payment. Express buttons outside the checkout page, such as on product or cart pages, have no Turnstile widget, so they show "Please verify that you are human". To allow them, select the payment method under "Payment Methods to Skip" below.', 'simple-cloudflare-turnstile'); ?>
+								<?php echo esc_html__('Note: WooPayments and Stripe "Express Checkout" payments (e.g. Apple Pay, Google Pay, Link) are also checked, in the background when the order is placed.', 'simple-cloudflare-turnstile'); ?>
 							</i>
 							<br/>
 						</td>

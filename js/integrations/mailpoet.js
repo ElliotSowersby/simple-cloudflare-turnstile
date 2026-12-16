@@ -9,7 +9,7 @@ document.addEventListener("DOMContentLoaded", function() {
             form.append('<input type="hidden" name="data[cf-turnstile-response]" value="' + tokenElem.value + '">');
         }
 
-        // Failsafe marker (allow | recaptcha)
+        // Failsafe marker
         var failsafeElem = form[0].querySelector("input[name='cfturnstile_failsafe']");
         if (failsafeElem && failsafeElem.value) {
             form.find("input[name='data[cfturnstile_failsafe]']").remove();

@@ -211,13 +211,14 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 
 == Changelog ==
 
-= Version 1.45.2 - 15th December 2026 =
+= Version 1.45.2 - 16th December 2026 =
 - Tweak: The WP User Frontend login widget's lost password form now shows the Turnstile error message.
-- Tweak: WooPayments and Stripe express payments (Apple Pay, Google Pay, Link) on the WooCommerce block checkout are no longer skipped automatically. To allow them on product or cart pages, select the payment method under "Payment Methods to Skip". The "cfturnstile_skip_on_express_pay" filter now defaults to false.
+- Tweak: WooPayments and Stripe express payments (Apple Pay, Google Pay, Link) are now checked by Turnstile in the background when the order is placed, instead of being skipped.
 - Tweak: The EDD login form now shows the widget and is checked while the "WordPress Login" option is enabled, unless it is set to only enable on wp-login.php.
 - Fix: Fixed admins being unable to send password reset links from wp-admin with WP User Frontend active.
 - Fix: Fixed the WooCommerce lost password form failing with WP User Frontend active.
 - Fix: Fixed EDD checkout logins failing with "Invalid username or password" when the "WordPress Login" and "EDD Checkout" options were both enabled.
+- Fix: Fixed the WooCommerce block checkout resetting the Turnstile widget when the order was stopped by a field or payment form error before it was sent.
 - Security: Fixed a Turnstile bypass on the WooCommerce block checkout with a fake express payment marker. Thanks to Patchstack.
 - Security: Fixed a Turnstile bypass on the WordPress login check through the EDD checkout and EDD login forms. Thanks to Patchstack.
 - Security: Fixed the "EDD Checkout" check being skipped when the checkout nonce was left out. Thanks to Patchstack.

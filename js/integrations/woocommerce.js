@@ -148,6 +148,23 @@
         var widgetId = null;
         var renderedEl = null;
         var submitted = false;
+        var orderSent = null;
+
+        // Note when the order request goes out. Field or payment form errors stop the checkout before it,
+        // and leave the token unspent, so the widget is only reset after a sent order fails.
+        function watchOrderRequests() {
+            if ( orderSent !== null || !window.wp || !wp.apiFetch || typeof wp.apiFetch.use !== 'function' ) {
+                return;
+            }
+            orderSent = false;
+            wp.apiFetch.use( function ( options, next ) {
+                if ( String( options.method ).toUpperCase() === 'POST' && /^\/wc\/store(\/v1)?\/checkout\/?(\?|$)/.test( options.path || '' )
+                    && ( options.path || '' ).indexOf( '__experimental_calc_totals' ) === -1 ) {
+                    orderSent = true;
+                }
+                return next( options );
+            } );
+        }
 
         function renderBlockWidget() {
             // API may still be loading, the subscription below retries
@@ -198,6 +215,10 @@
                 return;
             }
             if ( checkout.isProcessing() ) {
+                // A new submit: the order request comes after this
+                if ( !submitted && orderSent ) {
+                    orderSent = false;
+                }
                 submitted = true;
                 return;
             }
@@ -206,6 +227,13 @@
                 return;
             }
             submitted = false;
+            // Stopped before the order was sent: the token is still unspent
+            if ( orderSent === false ) {
+                return;
+            }
+            if ( orderSent ) {
+                orderSent = false;
+            }
             if ( checkout.hasError() || checkout.isIdle() ) {
                 renderBlockWidget();
             }
@@ -213,6 +241,7 @@
 
         // Render when the widget is missing or Woo replaced its container
         function onStoreChange() {
+            watchOrderRequests();
             var el = cfturnstileWooWidget();
             if ( el && ( el !== renderedEl || !el.firstElementChild ) ) {
                 renderBlockWidget();

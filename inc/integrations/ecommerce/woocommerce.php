@@ -545,6 +545,24 @@ if(get_option('cfturnstile_woo_checkout')) {
 		}
 	}
 
+	// Express payments (Apple Pay / Google Pay / Link) place their order with their own Store API request,
+	// so add the Turnstile token to it wherever wp.apiFetch is loaded (product, cart and checkout pages).
+	add_action( 'wp_footer', 'cfturnstile_woo_express_script', 19 );
+	function cfturnstile_woo_express_script() {
+		if ( ! wp_script_is( 'wp-api-fetch', 'enqueued' ) || cfturnstile_whitelisted()
+			|| ( get_option( 'cfturnstile_guest_only' ) && is_user_logged_in() )
+			|| ( get_option( 'cfturnstile_failover' ) && cfturnstile_is_cloudflare_down() ) ) {
+			return;
+		}
+		wp_enqueue_script( 'cfturnstile-woo-express', plugins_url( 'simple-cloudflare-turnstile/js/integrations/woocommerce-express.js' ), array( 'wp-api-fetch' ), '1.0', true );
+		wp_add_inline_script( 'cfturnstile-woo-express', 'window.cfturnstileExpressVars=' . wp_json_encode( array(
+			'sitekey'  => sanitize_text_field( get_option( 'cfturnstile_key' ) ),
+			'language' => sanitize_text_field( get_option( 'cfturnstile_language' ) ),
+			'theme'    => sanitize_text_field( get_option( 'cfturnstile_theme' ) ),
+			'api'      => 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit',
+		) ) . ';', 'before' );
+	}
+
 	// Clear checkout verification transients after all validation hooks have run
 	add_action('woocommerce_after_checkout_validation', 'cfturnstile_woo_checkout_clear_transient', 9999);
 	function cfturnstile_woo_checkout_clear_transient() {
