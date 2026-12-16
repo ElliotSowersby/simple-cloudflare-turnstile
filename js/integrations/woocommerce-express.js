@@ -13,7 +13,8 @@
 
 	var vars = w.cfturnstileExpressVars || {};
 	var NS = 'simple-cloudflare-turnstile';
-	var CHECKOUT = /^\/wc\/store(\/v1)?\/checkout\/?(\?.*)?$/;
+	// The checkout, and the pay-for-order page's checkout/{order id}, which runs the same check
+	var CHECKOUT = /^\/wc\/store(\/v1)?\/checkout(\/\d+)?\/?(\?.*)?$/;
 	var widget = null;
 
 	// Load the Turnstile API unless the page has it, and wait up to 10 seconds for it.

@@ -50,7 +50,9 @@ if(get_option('cfturnstile_edd_login')) {
 		add_action('edd_login_fields_after','cfturnstile_field_edd_login');
 		add_action('authenticate', 'cfturnstile_edd_login_check', 21, 1);
 		function cfturnstile_edd_login_check($user){
-			if(isset($_POST['edd_login_nonce']) && !edd_is_checkout()) {
+			// Checkout logins are left to the checkout checks, but EDD's own login handler is always checked:
+			// an AJAX request can make edd_is_checkout() true by posting current_page.
+			if(isset($_POST['edd_login_nonce']) && ( doing_action( 'edd_user_login' ) || !edd_is_checkout() )) {
 				$check = cfturnstile_check('', 'edd-login');
 				$success = $check['success'];
 				if($success != true) {
@@ -70,6 +72,7 @@ function cfturnstile_edd_default_login_check( $skip = false ) {
     // doing_action(), not did_action(): any edd_action can be fired on /wp-login.php, so did_action() would skip its login.
     return $skip || (
         ( doing_action( 'edd_purchase' ) || doing_action( 'wp_ajax_edd_process_checkout' ) || doing_action( 'wp_ajax_nopriv_edd_process_checkout' )
+            || doing_action( 'wp_ajax_edds_process_purchase_form' ) || doing_action( 'wp_ajax_nopriv_edds_process_purchase_form' )
             || doing_action( 'edd_straight_to_gateway' ) || doing_action( 'edd_free_download_process' ) )
         && ( ! empty( $GLOBALS['cfturnstile_edd_checkout_passed'] ) || ! empty( $GLOBALS['cfturnstile_edd_new_user_login'] ) )
     );
