@@ -27,6 +27,7 @@ register_activation_hook(__FILE__, function () {
 	add_option('cfturnstile_do_activation_redirect', true);
 	add_option('cfturnstile_tested', 'no');
 });
+
 add_action('admin_init', 'cfturnstile_settings_redirect');
 function cfturnstile_settings_redirect() {
 	if (get_option('cfturnstile_do_activation_redirect', false)) {
