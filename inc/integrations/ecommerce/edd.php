@@ -112,12 +112,12 @@ if(get_option('cfturnstile_edd_register')) {
 	add_action('edd_register_form_fields_before_submit','cfturnstile_field_edd_register');
 	add_action('edd_process_register_form', 'cfturnstile_edd_register_check', 10);
 	function cfturnstile_edd_register_check() {
-		if(!edd_is_checkout()) {
-			$check = cfturnstile_check('', 'edd-register');
-			$success = $check['success'];
-			if($success != true) {
-				edd_set_error( 'cfturnstile_error', cfturnstile_failed_message() );
-			}
+		// Always checked: this hook only fires in EDD's own registration handler (checkout registration doesn't use it),
+		// and an AJAX request can make edd_is_checkout() true by posting current_page.
+		$check = cfturnstile_check('', 'edd-register');
+		$success = $check['success'];
+		if($success != true) {
+			edd_set_error( 'cfturnstile_error', cfturnstile_failed_message() );
 		}
 	}
 }
