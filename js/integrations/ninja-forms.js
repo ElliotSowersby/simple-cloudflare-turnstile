@@ -27,6 +27,10 @@
                 if (!el.firstElementChild && !el.cfturnstileQueued && queue.indexOf(id) < 0) {
                     queue.push(id);
                 }
+                var input = el.querySelector('[name="cf-turnstile-response"]');
+                if (input && input.value && typeof window.turnstileNinjaCallback === 'function') {
+                    window.turnstileNinjaCallback();
+                }
             });
             if (window.cfturnstileRender) {
                 window.cfturnstileRender();

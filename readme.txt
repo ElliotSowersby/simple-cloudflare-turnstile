@@ -218,6 +218,7 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 - New: Added integration for the "WS Form" plugin.
 - Fix: Fixed orders from the product page, cart and mini cart buttons of "Payment Plugins for PayPal WooCommerce" and "Payment Plugins for Stripe WooCommerce" always failing the Turnstile check.
 - Fix: Fixed the "Disable Submit Button" option not disabling the login, registration and post form buttons in WP User Frontend.
+- Fix: Fixed the "Extra Failure Message" staying on the page after Turnstile retried and succeeded, for example on FunnelKit opt-in forms.
 
 = Version 1.45.3 - 17th December 2026 =
 - Security: Fixed the "EDD Register" check being skipped for a registration request sent through admin-ajax.php that claimed to come from the checkout page. Thanks to Patchstack.
