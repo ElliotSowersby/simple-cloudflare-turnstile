@@ -1665,6 +1665,15 @@ function cfturnstile_settings_page() {
 						<?php echo esc_html__('Separate each ID with a comma, for example: 5,10', 'simple-cloudflare-turnstile'); ?>
 					</i>
 
+					<!-- Note about the built-in WS Form Turnstile field -->
+					<div style="display: flex; gap: 8px; margin-top: 20px; padding: 12px; background: #f9f9f9; border: 1px solid #e1e1e1; border-radius: 6px;">
+						<span class="dashicons dashicons-info-outline" style="flex-shrink: 0; color: #2271b1;"></span>
+						<div>
+							<?php echo esc_html__('Only want Turnstile on individual forms? You can leave this disabled and use the built-in Turnstile field in WS Form instead.', 'simple-cloudflare-turnstile'); ?>
+							<a href="https://wsform.com/knowledgebase/turnstile/" target="_blank"><?php echo esc_html__('View the WS Form documentation', 'simple-cloudflare-turnstile'); ?></a>.
+						</div>
+					</div>
+
 				</div>
 			<?php
 			} else {
