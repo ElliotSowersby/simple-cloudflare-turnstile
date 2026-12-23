@@ -57,8 +57,6 @@ function cfturnstile_field_show($button_id = '', $callback = '', $form_name = ''
 		$refresh_timeout = sanitize_text_field(get_option('cfturnstile_refresh_timeout', 'auto'));
 			if(!$language) { $language = 'auto'; }
 			if(!$refresh_timeout) { $refresh_timeout = 'auto'; }
-		// The space inside the div keeps it from matching .cf-turnstile:empty, which Ninja Forms' own
-		// Turnstile script renders into (with its own callbacks) on any page with a Ninja Forms form.
 		?>
 		<div id="cf-turnstile<?php echo esc_attr($unique_id); ?>"
 		class="cf-turnstile<?php if($class) { echo " " . esc_attr($class); } ?>"
@@ -260,10 +258,6 @@ function cfturnstile_check($postdata = "", $form_action = "") {
 
 	if ($key && $secret) {
 
-		// Refuse tokens over Cloudflare's documented 2,048-character maximum before calling siteverify,
-		// so an oversized request cannot provoke a 5xx or timeout that the failsafe would treat as an outage.
-		// Some integrations pass the posted value unsanitized, so an array (cf-turnstile-response[]=...)
-		// is refused too, rather than cast to "Array" and sent on at full size.
 		if ( null === $postdata ) {
 			$postdata = '';
 		}
