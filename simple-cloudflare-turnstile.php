@@ -9,7 +9,7 @@
  * Text Domain: simple-cloudflare-turnstile
  *
  * WC requires at least: 3.4
- * WC tested up to: 11.3
+ * WC tested up to: 11.4
  **/
 
 // Include Admin Files
