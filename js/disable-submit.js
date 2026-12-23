@@ -209,6 +209,20 @@ function turnstileJetpackCallback() {
         el.style.opacity = '1';
     });
 }
+/* Ninja Forms */
+function turnstileNinjaCallback() {
+    document.querySelectorAll('.nf-form-cont .submit-wrap input').forEach(function(el) {
+        el.style.pointerEvents = 'auto';
+        el.style.opacity = '1';
+    });
+}
+/* WS Form */
+function turnstileWSFormCallback() {
+    document.querySelectorAll('.wsf-form button[type="submit"]').forEach(function(el) {
+        el.style.pointerEvents = 'auto';
+        el.style.opacity = '1';
+    });
+}
 /* Sunshine Photo Cart */
 function turnstileSunshineCheckoutCallback() {
     document.querySelectorAll('#sunshine--checkout--submit').forEach(function(el) {

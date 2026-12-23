@@ -158,7 +158,7 @@ if (!empty(get_option('cfturnstile_key')) && !empty(get_option('cfturnstile_secr
 			wp_enqueue_script('cfturnstile');
 		}
 		/* Disable Button / Login Submit Block */
-		if ( (get_option('cfturnstile_disable_button') || get_option('cfturnstile_login')) && !wp_script_is('cfturnstile-js', 'enqueued') ) { wp_enqueue_script('cfturnstile-js', plugins_url('/js/disable-submit.js', __FILE__), array('cfturnstile'), '5.4', $script_args); }
+		if ( (get_option('cfturnstile_disable_button') || get_option('cfturnstile_login')) && !wp_script_is('cfturnstile-js', 'enqueued') ) { wp_enqueue_script('cfturnstile-js', plugins_url('/js/disable-submit.js', __FILE__), array('cfturnstile'), '5.5', $script_args); }
 		/* Interaction Only / Execute Helper (toggles widget label and spacer when the widget is visible) */
 		if ( get_option('cfturnstile_appearance', 'always') !== 'always' && !wp_script_is('cfturnstile-label-js', 'enqueued') ) { wp_enqueue_script('cfturnstile-label-js', plugins_url('/js/interaction-label.js', __FILE__), array(), '1.1', $script_args); }
 		/* WooCommerce */
@@ -372,6 +372,16 @@ if (!empty(get_option('cfturnstile_key')) && !empty(get_option('cfturnstile_secr
 		// Jetpack Forms
 		if (cft_is_plugin_active('jetpack/jetpack.php')) {
 			include_once(plugin_dir_path(__FILE__) . 'inc/integrations/forms/jetpack.php');
+		}
+
+		// Ninja Forms
+		if (cft_is_plugin_active('ninja-forms/ninja-forms.php')) {
+			include_once(plugin_dir_path(__FILE__) . 'inc/integrations/forms/ninja-forms.php');
+		}
+
+		// WS Form
+		if (cft_is_plugin_active('ws-form/ws-form.php') || cft_is_plugin_active('ws-form-pro/ws-form.php')) {
+			include_once(plugin_dir_path(__FILE__) . 'inc/integrations/forms/ws-form.php');
 		}
 	}
 

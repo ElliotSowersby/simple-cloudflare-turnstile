@@ -1634,17 +1634,41 @@ function cfturnstile_settings_page() {
 			?>
 
 			<?php // WS Form
-			if (cft_is_plugin_active('ws-form/ws-form.php')) { ?>
+			if (cft_is_plugin_active('ws-form/ws-form.php') || cft_is_plugin_active('ws-form-pro/ws-form.php')) { ?>
 				<button type="button" class="sct-accordion"><?php echo esc_html__('WS Form', 'simple-cloudflare-turnstile'); ?></button>
 				<div class="sct-panel">
 
-					<p>
-						<?php echo esc_html__('Currently WS Form is not supported by this plugin, however their plugin does have its own Turnstile addon.', 'simple-cloudflare-turnstile'); ?>
-						<a href="https://wsform.com/knowledgebase/turnstile/?utm_source=simplecloudflareturnstile" target="_blank"><?php echo esc_html__('Click here for more information.', 'simple-cloudflare-turnstile'); ?></a>
-					</p>
+					<table class="form-table" style="margin-top: -15px; margin-bottom: -10px;">
+
+						<tr valign="top">
+							<th scope="row">
+								<?php echo esc_html__('Enable on all WS Forms', 'simple-cloudflare-turnstile'); ?>
+							</th>
+							<td><input type="checkbox" name="cfturnstile_wsform" <?php if (get_option('cfturnstile_wsform')) { ?>checked<?php } ?>></td>
+						</tr>
+
+					</table>
+
+					<?php echo esc_html__('When enabled, Turnstile will be added above the submit button, on ALL your forms created with WS Form.', 'simple-cloudflare-turnstile'); ?>
+					<?php echo esc_html__('Forms that already use the WS Form "Turnstile" field are skipped.', 'simple-cloudflare-turnstile'); ?>
+
+					<table class="form-table" style="margin-bottom: -10px;">
+						<tr valign="top">
+							<th scope="row"><?php echo esc_html__('Disabled Form IDs', 'simple-cloudflare-turnstile'); ?></th>
+							<td>
+								<input type="text" name="cfturnstile_wsform_disable" value="<?php echo esc_html(get_option('cfturnstile_wsform_disable')); ?>" />
+							</td>
+						</tr>
+					</table>
+					<i style="font-size: 10px;">
+						<?php echo sprintf(__('If you want to DISABLE the Turnstile widget on certain forms, enter the %s ID in this field.', 'simple-cloudflare-turnstile'), 'WS Form'); ?>
+						<?php echo esc_html__('Separate each ID with a comma, for example: 5,10', 'simple-cloudflare-turnstile'); ?>
+					</i>
 
 				</div>
 			<?php
+			} else {
+				array_push($not_installed, '<a href="https://wordpress.org/plugins/ws-form/" target="_blank">' . esc_html__('WS Form', 'simple-cloudflare-turnstile') . '</a>');
 			}
 			?>
 
@@ -1653,12 +1677,37 @@ function cfturnstile_settings_page() {
 				<button type="button" class="sct-accordion"><?php echo esc_html__('Ninja Forms', 'simple-cloudflare-turnstile'); ?></button>
 				<div class="sct-panel">
 
-					<p>
-						<?php echo esc_html__('Currently Ninja Forms is not supported by this plugin.', 'simple-cloudflare-turnstile'); ?>
-					</p>
+					<table class="form-table" style="margin-top: -15px; margin-bottom: -10px;">
+
+						<tr valign="top">
+							<th scope="row">
+								<?php echo esc_html__('Enable on all Ninja Forms', 'simple-cloudflare-turnstile'); ?>
+							</th>
+							<td><input type="checkbox" name="cfturnstile_ninja" <?php if (get_option('cfturnstile_ninja')) { ?>checked<?php } ?>></td>
+						</tr>
+
+					</table>
+
+					<?php echo esc_html__('When enabled, Turnstile will be added above the submit button, on ALL your forms created with Ninja Forms.', 'simple-cloudflare-turnstile'); ?>
+					<?php echo esc_html__('Forms that already use the Ninja Forms "Cloudflare Turnstile" field are skipped.', 'simple-cloudflare-turnstile'); ?>
+
+					<table class="form-table" style="margin-bottom: -10px;">
+						<tr valign="top">
+							<th scope="row"><?php echo esc_html__('Disabled Form IDs', 'simple-cloudflare-turnstile'); ?></th>
+							<td>
+								<input type="text" name="cfturnstile_ninja_disable" value="<?php echo esc_html(get_option('cfturnstile_ninja_disable')); ?>" />
+							</td>
+						</tr>
+					</table>
+					<i style="font-size: 10px;">
+						<?php echo sprintf(__('If you want to DISABLE the Turnstile widget on certain forms, enter the %s ID in this field.', 'simple-cloudflare-turnstile'), 'Ninja Forms'); ?>
+						<?php echo esc_html__('Separate each ID with a comma, for example: 5,10', 'simple-cloudflare-turnstile'); ?>
+					</i>
 
 				</div>
 			<?php
+			} else {
+				array_push($not_installed, '<a href="https://wordpress.org/plugins/ninja-forms/" target="_blank">' . esc_html__('Ninja Forms', 'simple-cloudflare-turnstile') . '</a>');
 			}
 			?>
 

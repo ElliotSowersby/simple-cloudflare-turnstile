@@ -308,7 +308,7 @@ if(get_option('cfturnstile_comment') && !cft_is_plugin_active('wpdiscuz/class.Wp
 				}
 				$submit_before .= '<p class="cfturnstile-widget-label' . ( $appearance === 'interaction-only' ? ' cfturnstile-widget-label-interaction' : '' ) . '" style="font-size: 14px; margin: 0 0 6px 0;' . ( $appearance === 'interaction-only' ? ' display: none;' : '' ) . '"><small>' . esc_html($label_text) . '</small></p>';
 			}
-			$submit_before .= '<span id="cf-turnstile-c-'.$unique_id.'" class="cf-turnstile cf-turnstile-comments" data-action="wordpress-comment" data-callback="'.$callback.'" data-sitekey="'.sanitize_text_field($key).'" data-theme="'.sanitize_text_field($theme).'" data-language="'.sanitize_text_field($language).'" data-appearance="'.sanitize_text_field($appearance).'" data-size="'.sanitize_text_field($cfturnstile_size).'" data-retry="auto" data-retry-interval="1000"></span>';
+			$submit_before .= '<span id="cf-turnstile-c-'.$unique_id.'" class="cf-turnstile cf-turnstile-comments" data-action="wordpress-comment" data-callback="'.$callback.'" data-sitekey="'.sanitize_text_field($key).'" data-theme="'.sanitize_text_field($theme).'" data-language="'.sanitize_text_field($language).'" data-appearance="'.sanitize_text_field($appearance).'" data-size="'.sanitize_text_field($cfturnstile_size).'" data-retry="auto" data-retry-interval="1000"> </span>';
 			$submit_before .= '<br class="cf-turnstile-br cf-turnstile-br-comments' . ( $appearance === 'interaction-only' ? ' cfturnstile-widget-spacer-interaction' : '' ) . '"' . ( $appearance === 'interaction-only' ? ' style="display: none;"' : '' ) . '>';
 			if(get_option('cfturnstile_disable_button')) {
 				$submit_before .= '<span class="cf-turnstile-comment" style="pointer-events: none; opacity: 0.5;">';

@@ -47,6 +47,8 @@ You can currently enable Turnstile on the following forms:
 * Jetpack Forms
 * Kadence Forms
 * SureForms
+* Ninja Forms
+* WS Form
 
 **Other Integrations**
 
@@ -210,6 +212,11 @@ If you are still having issues, please post a <a href="https://wordpress.org/sup
 You can report security bugs through the Patchstack Vulnerability Disclosure Program. The Patchstack team help validate, triage and handle any security vulnerabilities. [Report a security vulnerability.](https://patchstack.com/database/vdp/simple-cloudflare-turnstile)
 
 == Changelog ==
+
+= Version 1.46.0 - 18th December 2026 =
+- New: Added integration for the "Ninja Forms" plugin.
+- New: Added integration for the "WS Form" plugin.
+- Fix: Fixed orders from the product page, cart and mini cart buttons of "Payment Plugins for PayPal WooCommerce" and "Payment Plugins for Stripe WooCommerce" always failing the Turnstile check.
 
 = Version 1.45.3 - 17th December 2026 =
 - Security: Fixed the "EDD Register" check being skipped for a registration request sent through admin-ajax.php that claimed to come from the checkout page. Thanks to Patchstack.

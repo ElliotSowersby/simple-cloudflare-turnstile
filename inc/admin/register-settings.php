@@ -175,6 +175,18 @@ function cfturnstile_settings_list($all = false) {
             'cfturnstile_formidable_pos',
             'cfturnstile_formidable_disable',
         ),
+        'ninja-forms/ninja-forms.php' => array(
+            'cfturnstile_ninja',
+            'cfturnstile_ninja_disable',
+        ),
+        'ws-form/ws-form.php' => array(
+            'cfturnstile_wsform',
+            'cfturnstile_wsform_disable',
+        ),
+        'ws-form-pro/ws-form.php' => array(
+            'cfturnstile_wsform',
+            'cfturnstile_wsform_disable',
+        ),
         'forminator/forminator.php' => array(
             'cfturnstile_forminator',
             'cfturnstile_forminator_pos',

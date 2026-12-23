@@ -57,6 +57,8 @@ function cfturnstile_field_show($button_id = '', $callback = '', $form_name = ''
 		$refresh_timeout = sanitize_text_field(get_option('cfturnstile_refresh_timeout', 'auto'));
 			if(!$language) { $language = 'auto'; }
 			if(!$refresh_timeout) { $refresh_timeout = 'auto'; }
+		// The space inside the div keeps it from matching .cf-turnstile:empty, which Ninja Forms' own
+		// Turnstile script renders into (with its own callbacks) on any page with a Ninja Forms form.
 		?>
 		<div id="cf-turnstile<?php echo esc_attr($unique_id); ?>"
 		class="cf-turnstile<?php if($class) { echo " " . esc_attr($class); } ?>"
@@ -72,7 +74,7 @@ function cfturnstile_field_show($button_id = '', $callback = '', $form_name = ''
 		<?php if(get_option('cfturnstile_failure_message_enable')) { ?>
 		data-error-callback="cfturnstileErrorCallback"
 		<?php } ?>
-		data-appearance="<?php echo esc_attr($appearance); ?>"></div>
+		data-appearance="<?php echo esc_attr($appearance); ?>"> </div>
 		<?php
 		do_action("cfturnstile_after_field", esc_attr($unique_id), $button_id);
 	}

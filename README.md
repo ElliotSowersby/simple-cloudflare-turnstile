@@ -89,6 +89,8 @@ Turnstile is Cloudflare's free, privacy-preserving CAPTCHA alternative. This plu
 | Jetpack Forms | [`inc/integrations/forms/jetpack.php`](inc/integrations/forms/jetpack.php) |
 | Kadence Forms | [`inc/integrations/forms/kadence.php`](inc/integrations/forms/kadence.php) |
 | SureForms | [`inc/integrations/forms/sureforms.php`](inc/integrations/forms/sureforms.php) |
+| Ninja Forms | [`inc/integrations/forms/ninja-forms.php`](inc/integrations/forms/ninja-forms.php) |
+| WS Form | [`inc/integrations/forms/ws-form.php`](inc/integrations/forms/ws-form.php) |
 | WPForms | [`inc/integrations/forms/wpforms.php`](inc/integrations/forms/wpforms.php) |
 | MemberPress | [`inc/integrations/membership/memberpress.php`](inc/integrations/membership/memberpress.php) |
 | Simple Membership | [`inc/integrations/membership/simple-membership.php`](inc/integrations/membership/simple-membership.php) |
