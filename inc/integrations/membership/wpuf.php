@@ -7,14 +7,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 * Get the field
 */
 function cfturnstile_field_wpuf() {
-    cfturnstile_field_show('.wpuf-form input[type="submit"]', 'turnstileWPUFCallback', 'wp-user-frontend', '-' . wp_rand());
+    cfturnstile_field_show('.wpuf-form input[type=submit]', 'turnstileWPUFCallback', 'wp-user-frontend', '-' . wp_rand());
 }
 
 /* 
 * Login
 */
+// The login form isn't inside a ".wpuf-form" element. Its button has the WordPress "wp-submit" ID.
+function cfturnstile_field_wpuf_login() {
+    cfturnstile_field_show('.wpuf-login-form #wp-submit', 'turnstileWPCallback', 'wp-user-frontend', '-' . wp_rand());
+}
 if(get_option('cfturnstile_login')) {
-    add_action('wpuf_login_form_bottom','cfturnstile_field_wpuf');
+    add_action('wpuf_login_form_bottom','cfturnstile_field_wpuf_login');
     add_filter('wpuf_process_login_errors', 'cfturnstile_wpuf_hold_recaptcha_response', 999);
     add_filter('wpuf_login_credentials', 'cfturnstile_wpuf_restore_recaptcha_response', 0);
 }
@@ -170,7 +174,7 @@ function cfturnstile_field_wpuf_form() {
     <li class="wpuf-el post_content">
         <div class="wpuf-label"></div>
         <div class="wpuf-fields">
-            <?php cfturnstile_field_show('.wpuf-form input[type="submit"]', 'turnstileWPUFCallback', 'wp-user-frontend', '-' . wp_rand()); ?>
+            <?php cfturnstile_field_show('.wpuf-form input[type=submit]', 'turnstileWPUFCallback', 'wp-user-frontend', '-' . wp_rand()); ?>
         </div>
     </li>
     <?php

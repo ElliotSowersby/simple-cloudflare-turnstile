@@ -213,10 +213,11 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 
 == Changelog ==
 
-= Version 1.46.0 - 18th December 2026 =
+= Version 1.46.0 - 23rd December 2026 =
 - New: Added integration for the "Ninja Forms" plugin.
 - New: Added integration for the "WS Form" plugin.
 - Fix: Fixed orders from the product page, cart and mini cart buttons of "Payment Plugins for PayPal WooCommerce" and "Payment Plugins for Stripe WooCommerce" always failing the Turnstile check.
+- Fix: Fixed the "Disable Submit Button" option not disabling the login, registration and post form buttons in WP User Frontend.
 
 = Version 1.45.3 - 17th December 2026 =
 - Security: Fixed the "EDD Register" check being skipped for a registration request sent through admin-ajax.php that claimed to come from the checkout page. Thanks to Patchstack.

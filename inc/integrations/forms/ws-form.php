@@ -32,7 +32,7 @@ function cfturnstile_wsform_pre_render($form_object) {
 	}
 	if ( ! $native && get_option('cfturnstile_wsform') && ! cfturnstile_form_disable($form_object->id, 'cfturnstile_wsform_disable') ) {
 		ob_start();
-		cfturnstile_field_show('.wsf-form button[type="submit"]', 'turnstileWSFormCallback', 'ws-form-' . $form_object->id, '-wsform-' . wp_rand());
+		cfturnstile_field_show('.wsf-form button[type=submit]', 'turnstileWSFormCallback', 'ws-form-' . $form_object->id, '-wsform-' . wp_rand());
 		$GLOBALS['cfturnstile_wsform_widget'] = ob_get_clean();
 	}
 	return $form_object;
@@ -53,6 +53,13 @@ function cfturnstile_wsform_template($html) {
 }
 
 if ( get_option('cfturnstile_wsform') ) {
+
+	// ws-form.js resets the widget after each submission, so skip the general reset after a submit event. That
+	// also runs when WS Form finds an invalid field and sends nothing, leaving a corrected form with no token.
+	add_filter('cfturnstile_token_refresh_skip_forms', 'cfturnstile_wsform_skip_token_refresh');
+	function cfturnstile_wsform_skip_token_refresh($selectors) {
+		return $selectors . ', form.wsf-form';
+	}
 
 	// WS Form Check (submissions only, like WS Form's own captcha fields; saving progress isn't checked)
 	add_filter('wsf_submit_validate', 'cfturnstile_wsform_check', 10, 3);
