@@ -23,8 +23,7 @@ if(get_option('cfturnstile_edd_checkout')) {
 	add_action('edd_pre_process_purchase', 'cfturnstile_edd_checkout_check');
 	function cfturnstile_edd_checkout_check() {
 		// Check if already validated (cache-friendly, no PHP session)
-		if( cfturnstile_get_verified( 'cfturnstile_edd_checkout_checked' ) ) {
-			cfturnstile_clear_verified( 'cfturnstile_edd_checkout_checked' );
+		if( cfturnstile_take_verified( 'cfturnstile_edd_checkout_checked' ) ) {
 			$GLOBALS['cfturnstile_edd_checkout_passed'] = true;
 			return;
 		}

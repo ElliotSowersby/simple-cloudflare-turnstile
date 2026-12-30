@@ -34,8 +34,7 @@ function cfturnstile_mepr_check( $errors ) {
   $ProductsNeedingCaptcha = explode("\n", str_replace("\r", "", $LimitedToProductIDs));
 
   // Check if already validated (cache-friendly, no PHP session)
-  if( cfturnstile_get_verified( 'cfturnstile_login_checked' ) ) {
-    cfturnstile_clear_verified( 'cfturnstile_login_checked' );
+  if( cfturnstile_take_verified( 'cfturnstile_login_checked' ) ) {
     return $errors;
   }
 

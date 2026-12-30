@@ -78,3 +78,26 @@ function cfturnstile_clear_verified( $key, $token = '' ) {
 		delete_transient( $transient_key );
 	}
 }
+
+/**
+ * Use up a verification flag: true for one request only.
+ *
+ * Reading the flag and then clearing it are two steps, so requests sent at the same moment could
+ * all read it before the first one cleared it. Here the delete is the claim: delete_transient()
+ * only returns true for the request that actually removed the flag, and the rest get false.
+ *
+ * @param string $key   Verification key.
+ * @param string $token Optional. Explicit token value for contexts where the token is not in $_POST.
+ * @return bool True if the flag was set and this request is the one that used it up.
+ */
+function cfturnstile_take_verified( $key, $token = '' ) {
+	$transient_key = cfturnstile_transient_key( $key, $token );
+	if ( ! $transient_key ) {
+		return false;
+	}
+	// Read first, so an expired flag still left in the database does not count.
+	if ( ! get_transient( $transient_key ) ) {
+		return false;
+	}
+	return (bool) delete_transient( $transient_key );
+}

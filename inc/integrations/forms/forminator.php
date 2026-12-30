@@ -158,10 +158,10 @@ if(get_option('cfturnstile_forminator')) {
             }
 
             // Cross-request fallback, for the flows that re-submit the same token in a follow-up
-            // request. Consumed on read, so a solved challenge survives exactly one extra request
-            // rather than being replayable for the whole lifetime of the transient.
-            if ($token !== '' && cfturnstile_get_verified($verified_key, $token)) {
-                cfturnstile_clear_verified($verified_key, $token);
+            // request. Used up in one step, so a solved challenge survives exactly one extra request,
+            // even when several arrive at the same moment, rather than being replayable for the
+            // whole lifetime of the transient.
+            if ($token !== '' && cfturnstile_take_verified($verified_key, $token)) {
                 $verified_tokens[$memo_key] = true;
                 return $submit_errors;
             }
