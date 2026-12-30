@@ -4,7 +4,7 @@ Tags: cloudflare,turnstile,captcha,protect,spam
 Donate link: https://www.elliotsowersby.com/donate/
 Requires at least: 4.7
 Tested up to: 7.2
-Stable Tag: 1.46.0
+Stable Tag: 1.46.1
 License: GPLv3 or later.
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -212,6 +212,15 @@ If you are still having issues, please post a <a href="https://wordpress.org/sup
 You can report security bugs through the Patchstack Vulnerability Disclosure Program. The Patchstack team help validate, triage and handle any security vulnerabilities. [Report a security vulnerability.](https://patchstack.com/database/vdp/simple-cloudflare-turnstile)
 
 == Changelog ==
+
+= Version 1.46.1 - 29th December 2026 =
+- Tweak: Improved performance of the "WS Form" integration by only loading the Turnstile widget and scripts when a form is displayed.
+- Tweak: The "WooCommerce Register" check now runs when a WooCommerce registration form is submitted, including the Blocksy account modal, instead of every time WooCommerce creates a customer. Social logins and other code that creates customers without that form are no longer checked by it.
+- Tweak: With wpDiscuz active, the standard WordPress comment form now shows the widget and is checked wherever it is still used.
+- Tweak: Simplified the "Support The Plugin" section on the settings page.
+- Fix: Fixed the Turnstile widget not refreshing after a failed submit on forms that submit without reloading the page, for example the Blocksy account modal, once the visitor had returned to the page with the browser's Back button or clicked a download link.
+- Security: Fixed the "WooCommerce Register" check being skipped for a registration form request that included a checkout field, or that was sent to admin-ajax.php or xmlrpc.php. Thanks to Shu Takahashi and Patchstack.
+- Security: Fixed the "WordPress Comment" check being skipped with wpDiscuz active, for a comment sent to wp-comments-post.php, or sent to wpDiscuz with its action in the URL. Thanks to Shu Takahashi and Patchstack.
 
 = Version 1.46.0 - 23rd December 2026 =
 - New: Added integration for the "Ninja Forms" plugin.

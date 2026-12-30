@@ -25,28 +25,35 @@ function cfturnstile_wsform_has_native_field($form_object) {
  */
 add_filter('wsf_pre_render', 'cfturnstile_wsform_pre_render');
 function cfturnstile_wsform_pre_render($form_object) {
-	$GLOBALS['cfturnstile_wsform_widget'] = '';
-	$native = cfturnstile_wsform_has_native_field($form_object);
-	if ( $native || get_option('cfturnstile_wsform') ) {
-		wp_enqueue_script('cfturnstile-wsform-js', plugins_url('simple-cloudflare-turnstile/js/integrations/ws-form.js'), array('jquery'), '1.0', true);
-	}
-	if ( ! $native && get_option('cfturnstile_wsform') && ! cfturnstile_form_disable($form_object->id, 'cfturnstile_wsform_disable') ) {
-		ob_start();
-		cfturnstile_field_show('.wsf-form button[type=submit]', 'turnstileWSFormCallback', 'ws-form-' . $form_object->id, '-wsform-' . wp_rand());
-		$GLOBALS['cfturnstile_wsform_widget'] = ob_get_clean();
-	}
+	$GLOBALS['cfturnstile_wsform_form'] = array(
+		'id'     => is_object($form_object) && isset($form_object->id) ? $form_object->id : 0,
+		'native' => cfturnstile_wsform_has_native_field($form_object),
+	);
 	return $form_object;
 }
 
 // Print the widget template after the form it belongs to.
 add_filter('wsf_shortcode', 'cfturnstile_wsform_template');
 function cfturnstile_wsform_template($html) {
-	if ( empty($GLOBALS['cfturnstile_wsform_widget']) ) {
+	if ( empty($GLOBALS['cfturnstile_wsform_form']) ) {
 		return $html;
 	}
-	$widget = $GLOBALS['cfturnstile_wsform_widget'];
-	$GLOBALS['cfturnstile_wsform_widget'] = '';
+	$form = $GLOBALS['cfturnstile_wsform_form'];
+	$GLOBALS['cfturnstile_wsform_form'] = array();
+	if ( ! $form['native'] && ! get_option('cfturnstile_wsform') ) {
+		return $html;
+	}
+	wp_enqueue_script('cfturnstile-wsform-js', plugins_url('simple-cloudflare-turnstile/js/integrations/ws-form.js'), array('jquery'), '1.0', true);
+	if ( $form['native'] || cfturnstile_form_disable($form['id'], 'cfturnstile_wsform_disable') ) {
+		return $html;
+	}
 	if ( ! is_string($html) || ! preg_match('/^<\w+[^>]*\sid="([^"]+)"/', $html, $match) ) {
+		return $html;
+	}
+	ob_start();
+	cfturnstile_field_show('.wsf-form button[type=submit]', 'turnstileWSFormCallback', 'ws-form-' . $form['id'], '-wsform-' . wp_rand());
+	$widget = ob_get_clean();
+	if ( ! $widget ) {
 		return $html;
 	}
 	return $html . '<template class="cfturnstile-wsform" data-form="' . esc_attr($match[1]) . '">' . $widget . '</template>';

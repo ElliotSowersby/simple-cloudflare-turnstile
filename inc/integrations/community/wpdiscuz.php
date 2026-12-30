@@ -79,15 +79,25 @@ if(get_option('cfturnstile_comment')) {
       <?php
   }
 
+  // Whether wpDiscuz is running one of its own AJAX handlers, on admin-ajax.php or on its own AJAX file.
+  // Goes by the hook being run, not by the "action" in the request, which can be sent in the URL or the body.
+  function cfturnstile_doing_wpdiscuz_ajax( $actions ) {
+    foreach ( (array) $actions as $action ) {
+      foreach ( array( 'wp_ajax_', 'wp_ajax_nopriv_', 'wpdiscuz_', 'wpdiscuz_nopriv_' ) as $prefix ) {
+        if ( doing_action( $prefix . $action ) ) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
   // Validate wpDiscuz comments via preprocess_comment filter
   // This filter can actually block submissions, unlike the action hook
   add_filter('preprocess_comment', 'cfturnstile_wpdiscuz_check', 9);
   function cfturnstile_wpdiscuz_check( $comment_data ) {
-    // Check if this is a wpDiscuz AJAX request
-    $action = isset($_POST['action']) ? sanitize_text_field( wp_unslash( $_POST['action'] ) ) : '';
-    
     // Only process wpDiscuz comment submissions
-    if ( ! ( 'wpdAddComment' === $action && wp_doing_ajax() ) ) {
+    if ( ! cfturnstile_doing_wpdiscuz_ajax( 'wpdAddComment' ) ) {
       return $comment_data;
     }
     

@@ -726,66 +726,21 @@ function cfturnstile_woo_skip_wp_login_check( $skip ) {
 	return $skip;
 }
 
-/**
- * Whether the email being registered appears in the URL of the current request.
- *
- * A social login (OAuth) callback gets the email from the provider, so it is not in the URL. A form handler that
- * reads its fields from the URL would have it there. Values are compared lowercased, URL-decoded and after the
- * usual WordPress cleaning, so extra spaces, capitals, tags or encoding don't hide it.
- *
- * @param string $email The email being registered.
- * @return bool True if the email is in the URL, or if it can't be checked.
- */
-function cfturnstile_email_in_query( $email ) {
-	$email = strtolower( trim( sanitize_email( (string) $email ) ) );
-	if ( '' === $email ) {
-		return true; // Can't tell, so don't skip the check.
-	}
-	$values = array();
-	if ( isset( $_SERVER['QUERY_STRING'] ) && is_string( $_SERVER['QUERY_STRING'] ) ) {
-		$values[] = wp_unslash( $_SERVER['QUERY_STRING'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-	}
-	if ( ! empty( $_GET ) && is_array( $_GET ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		array_walk_recursive(
-			$_GET, // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			function ( $value, $key ) use ( &$values ) {
-				$values[] = wp_unslash( (string) $key );
-				if ( is_scalar( $value ) ) {
-					$values[] = wp_unslash( (string) $value );
-				}
-			}
-		);
-	}
-	foreach ( $values as $value ) {
-		foreach ( array( $value, urldecode( $value ), urldecode( urldecode( $value ) ) ) as $decoded ) {
-			foreach ( array( $decoded, sanitize_text_field( $decoded ) ) as $candidate ) {
-				$candidate = strtolower( $candidate );
-				if ( false !== strpos( $candidate, $email ) || strtolower( sanitize_email( $candidate ) ) === $email ) {
-					return true;
-				}
-			}
-		}
-	}
-	return false;
-}
-
 // Woo Register Check
 if(get_option('cfturnstile_woo_register')) {
 	add_action('woocommerce_register_form','cfturnstile_field_woo_register');
-	if(!is_admin()) { // Prevents admin registration from failing
-		add_action('woocommerce_register_post', 'cfturnstile_woo_register_check', 10, 3);
-	}
-	function cfturnstile_woo_register_check($username, $email, $validation_errors) {
-		if(defined( 'XMLRPC_REQUEST' ) && XMLRPC_REQUEST) { return; } // Skip XMLRPC
-		if(defined( 'REST_REQUEST' ) && REST_REQUEST) { return; } // Skip REST API
-		if(function_exists('is_checkout') && is_checkout()) { return; } // Skip if on checkout page, to avoid conflicts with the checkout integration
-		if(isset($_SERVER['REQUEST_METHOD']) && 'GET' === strtoupper(sanitize_text_field(wp_unslash($_SERVER['REQUEST_METHOD']))) && ! cfturnstile_email_in_query($email)) { return; } // Skip GET requests (e.g. social login callbacks), as Woo's registration form is only processed from POST data. Still checked if the email is in the URL, as a form handler reading the URL would have it there
-		if(apply_filters('cfturnstile_woo_register_checks', false, $username, $email) === true) { return; } // Skip if custom filter returns true, e.g. for social login creating customer without a form
+	// Checked on the filter that only a submitted registration form runs, so nothing else in the request
+	// (a checkout field, the URL it is posted to) can skip it. Accounts created at checkout, by a social
+	// login or by an admin don't run this filter, so they need no skip here.
+	add_filter('woocommerce_process_registration_errors', 'cfturnstile_woo_register_check', 10, 4);
+	function cfturnstile_woo_register_check($validation_error, $username = '', $password = '', $email = '') {
+		if(!is_wp_error($validation_error)) { $validation_error = new WP_Error(); }
+		if(apply_filters('cfturnstile_woo_register_checks', false, $username, $email) === true) { return $validation_error; } // Skip if custom filter returns true
 		$check = cfturnstile_check('', 'woocommerce-register');
-		$success = isset( $check['success'] ) ? $check['success'] : false;
-		if($success != true) {
-			$validation_errors->add( 'cfturnstile_error', cfturnstile_failed_message() );
+		if(empty($check['success'])) {
+			$validation_error->add( 'cfturnstile_error', cfturnstile_failed_message() );
 		}
+		return $validation_error;
 	}
 }
 

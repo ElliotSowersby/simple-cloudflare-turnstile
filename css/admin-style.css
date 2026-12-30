@@ -201,36 +201,11 @@
   font-size: 13px !important;
   line-height: 1.5;
 }
-.sct-admin-promo.sct-support .sct-support-btn.button {
-  font-size: 15px;
-  padding: 6px 14px;
-  border-radius: 6px;
-  white-space: nowrap;
-  margin-left: auto;
-  width: 120px; /* equal width */
-  flex: 0 0 120px; /* lock width in flex layout */
-  box-sizing: border-box; /* include padding in width */
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-}
-.sct-support-item .button i.dashicons {
-  font-size: 16px;
-  width: 16px;
-  margin-top: -1px;
-  color: #fff !important;
-}
 @media (max-width: 480px) {
   .sct-admin-promo.sct-support .sct-support-item {
     flex-direction: column;
     align-items: flex-start;
     gap: 8px;
-  }
-  .sct-admin-promo.sct-support .sct-support-btn {
-    margin-top: 6px;
-    width: 100%;
-    flex: 0 0 auto;
   }
 }
 

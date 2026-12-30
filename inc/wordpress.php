@@ -273,7 +273,7 @@ if(get_option('cfturnstile_reset')) {
 /*
  * WP Comment Check
  */
-if(get_option('cfturnstile_comment') && !cft_is_plugin_active('wpdiscuz/class.WpdiscuzCore.php')) {
+if(get_option('cfturnstile_comment')) {
   if( !is_admin() || wp_doing_ajax() ) {
 	add_action("comment_form_after", "cfturnstile_comment_form_after");
 	function cfturnstile_comment_form_after() {
@@ -324,7 +324,7 @@ if(get_option('cfturnstile_comment') && !cft_is_plugin_active('wpdiscuz/class.Wp
 			// If ajax comments are enabled, re-render the turnstile after the comment is submitted.
 			// Guarded: turnstile.remove() throws on an element it never rendered - the normal state
 			// for a comment form that arrived over AJAX - which would skip the render() after it.
-			if(cft_is_plugin_active('wpdiscuz/class.WpdiscuzCore.php') || cft_is_plugin_active('wp-ajaxify-comments/wp-ajaxify-comments.php') || get_option('cfturnstile_ajax_comments')) {
+			if(cft_is_plugin_active('wp-ajaxify-comments/wp-ajaxify-comments.php') || get_option('cfturnstile_ajax_comments')) {
 				$script .= '<script type="text/javascript">jQuery(document).ajaxComplete(function() { setTimeout(function() { if (typeof turnstile === "undefined") { return; } var el = document.getElementById("cf-turnstile-c-'.$unique_id.'"); if (!el) { return; } try { turnstile.remove(el); } catch (e) {} try { turnstile.render(el, (typeof window.cfturnstileOpts === "function" ? window.cfturnstileOpts(el) : {})); } catch (e) {} }, 1000); });</script>';
 			}
 			// Return button
@@ -337,6 +337,8 @@ if(get_option('cfturnstile_comment') && !cft_is_plugin_active('wpdiscuz/class.Wp
   	add_action('pre_comment_on_post','cfturnstile_wp_comment_check', 10, 1);
   	function cfturnstile_wp_comment_check($commentdata) {
 		if(is_admin()) { return $commentdata; }
+		// wpDiscuz runs this hook from its own AJAX handlers. Its comment form is checked by cfturnstile_wpdiscuz_check(), and its inline feedback form has no widget
+		if(function_exists('cfturnstile_doing_wpdiscuz_ajax') && cfturnstile_doing_wpdiscuz_ajax(array('wpdAddComment', 'wpdAddInlineComment'))) { return $commentdata; }
 		if(!empty($_POST)) {
 			$check = cfturnstile_check('', 'wordpress-comment');
 			$success = $check['success'];

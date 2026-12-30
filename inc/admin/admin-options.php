@@ -2424,29 +2424,17 @@ function cfturnstile_settings_page() {
 
 				<div class="sct-support-item">
 					<div class="sct-support-text">
-						<strong style="color: #057322;"><?php echo esc_html__('Leave a Review:', 'simple-cloudflare-turnstile'); ?></strong>
+						<a href="https://wordpress.org/support/plugin/simple-cloudflare-turnstile/reviews/?filter=5#new-post" target="_blank" style="color: #057322;"><strong><?php echo esc_html( preg_replace( '/\s*[:：]$/u', '', __('Leave a Review:', 'simple-cloudflare-turnstile') ) ); ?></strong></a><strong style="color: #057322;">:</strong>
 						<?php echo sprintf( wp_kses_post( __( 'If you found this plugin useful, please submit a positive review on <a href="%s" target="_blank">WordPress.org</a>.', 'simple-cloudflare-turnstile' ) ), 'https://wordpress.org/support/plugin/simple-cloudflare-turnstile/reviews/?filter=5#new-post' ); ?>
 						<span class="dashicons dashicons-star-filled"></span><span class="dashicons dashicons-star-filled"></span><span class="dashicons dashicons-star-filled"></span><span class="dashicons dashicons-star-filled"></span><span class="dashicons dashicons-star-filled"></span>
 					</div>
-					<a class="button button-primary sct-support-btn" href="https://wordpress.org/support/plugin/simple-cloudflare-turnstile/reviews/?filter=5#new-post"
-					style="background-color: #d49332ff; border-color: #d49332ff;"
-					target="_blank">
-						<?php echo esc_html__('Review', 'simple-cloudflare-turnstile'); ?>
-						<i class="dashicons dashicons-external" style="font-size: 14px; line-height: 22px;"></i>
-					</a>
 				</div>
 
 				<div class="sct-support-item">
 					<div class="sct-support-text">
-						<strong style="color: #057322;"><?php echo esc_html__('Donate:', 'simple-cloudflare-turnstile'); ?></strong>
+						<a href="https://www.elliotsowersby.com/donate/" target="_blank" style="color: #057322;"><strong><?php echo esc_html( preg_replace( '/\s*[:：]$/u', '', __('Donate:', 'simple-cloudflare-turnstile') ) ); ?></strong></a><strong style="color: #057322;">:</strong>
 						<?php echo esc_html__('You can help keep this plugin 100% free by making a small donation to support its ongoing development and maintenance.', 'simple-cloudflare-turnstile'); ?>
 					</div>
-					<a class="button button-primary sct-support-btn" href="https://www.elliotsowersby.com/donate/"
-					style="background-color: #057322; border-color: #057322;"
-					target="_blank">
-						<?php echo esc_html__('Donate', 'simple-cloudflare-turnstile'); ?>
-						<i class="dashicons dashicons-external" style="font-size: 14px; line-height: 22px;"></i>
-					</a>
 				</div>
 
 			</div>
