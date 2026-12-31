@@ -213,7 +213,7 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 
 == Changelog ==
 
-= Version 1.46.1 - 29th December 2026 =
+= Version 1.46.1 - 31st December 2026 =
 - Tweak: Improved performance of the "WS Form" integration by only loading the Turnstile widget and scripts when a form is displayed.
 - Tweak: The "WooCommerce Register" check now runs when a WooCommerce registration form is submitted, including the Blocksy account modal, instead of every time WooCommerce creates a customer. Social logins and other code that creates customers without that form are no longer checked by it.
 - Tweak: With wpDiscuz active, the standard WordPress comment form now shows the widget and is checked wherever it is still used.
