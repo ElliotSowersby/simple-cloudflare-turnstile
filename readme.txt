@@ -219,6 +219,7 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 - Tweak: With wpDiscuz active, the standard WordPress comment form now shows the widget and is checked wherever it is still used.
 - Tweak: Simplified the "Support The Plugin" section on the settings page.
 - Fix: Fixed the Turnstile widget not refreshing after a failed submit on forms that submit without reloading the page, for example the Blocksy account modal, once the visitor had returned to the page with the browser's Back button or clicked a download link.
+- Fix: Fixed no error message being shown on the "Ultimate Member" register and password reset forms when the Turnstile check failed.
 - Security: Fixed the "WooCommerce Register" check being skipped for a registration form request that included a checkout field, or that was sent to admin-ajax.php or xmlrpc.php. Thanks to Shu Takahashi and Patchstack.
 - Security: Fixed the "WordPress Comment" check being skipped with wpDiscuz active, for a comment sent to wp-comments-post.php, or sent to wpDiscuz with its action in the URL. Thanks to Shu Takahashi and Patchstack.
 - Security: Fixed one solved Turnstile token being accepted for several submissions, instead of one repeat, when they were sent at the same moment. This affected "Forminator" forms, the "Easy Digital Downloads" checkout and the "MemberPress" signup form.

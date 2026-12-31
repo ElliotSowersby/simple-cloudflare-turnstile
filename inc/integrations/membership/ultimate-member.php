@@ -178,7 +178,18 @@ function cfturnstile_um_authenticate_error_codes( $codes ) {
   return $codes;
 }
 
-// Get Error Message
-function cfturnstile_um_error_message() {
-  echo '<p style="color: red; font-weight: bold;">' . cfturnstile_failed_message() . '</p>';
+// Show the error above the widget on the register and password reset forms.
+// Ultimate Member prints form errors itself on the login form only.
+if(get_option('cfturnstile_um_register')) { add_action('um_after_register_fields','cfturnstile_um_error_message', 9); }
+if(get_option('cfturnstile_um_password')) { add_action('um_after_password_reset_fields','cfturnstile_um_error_message', 9); }
+function cfturnstile_um_error_message( $args = array() ) {
+  if ( ! function_exists( 'UM' ) || ! UM()->form()->has_error( 'cfturnstile' ) ) {
+    return;
+  }
+  // Another Ultimate Member form on this page was the one submitted.
+  if ( ! empty( UM()->form()->processing ) && is_array( $args ) && isset( $args['form_id'] ) && is_numeric( $args['form_id'] )
+    && absint( $args['form_id'] ) !== absint( UM()->form()->processing ) ) {
+    return;
+  }
+  echo '<p class="um-notice err um-error-code-cfturnstile">' . wp_kses_post( cfturnstile_failed_message() ) . '</p>';
 }
