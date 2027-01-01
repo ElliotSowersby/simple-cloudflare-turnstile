@@ -71,67 +71,74 @@ function cfturnstile_whitelisted() {
 }
 
 /**
- * Get IP Address
+ * Get IP Address.
+ *
+ * Only trusts CF-Connecting-IP from Cloudflare IP ranges, and X-Forwarded-For
+ * from trusted proxies (Cloudflare ranges by default). Forwarding headers
+ * from untrusted IPs are ignored.
+ *
+ * @return string|false Visitor IP, or false if no valid IP found.
  */
 function cfturnstile_get_ip() {
-    // Helper: validate public IP (no private/reserved ranges)
-    $is_public_ip = function ( $ip ) {
-        return filter_var(
-            $ip,
-            FILTER_VALIDATE_IP,
-            FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE
-        );
+    $cf_proxies = array(
+        '173.245.48.0/20', '103.21.244.0/22', '103.22.200.0/22', '103.31.4.0/22',
+        '141.101.64.0/18', '108.162.192.0/18', '190.93.240.0/20', '188.114.96.0/20',
+        '197.234.240.0/22', '198.41.128.0/17', '162.158.0.0/15', '104.16.0.0/13',
+        '104.24.0.0/14', '172.64.0.0/13', '131.0.72.0/22',
+        '2400:cb00::/32', '2606:4700::/32', '2803:f800::/32', '2405:b500::/32',
+        '2405:8100::/32', '2a06:98c0::/29', '2c0f:f248::/32',
+    );
+    $trusted_proxies = apply_filters( 'cfturnstile_trusted_proxies', $cf_proxies );
+    if ( ! is_array( $trusted_proxies ) ) {
+        $trusted_proxies = $cf_proxies;
+    }
+
+    $matches_ranges = function ( $ip, $ranges ) {
+        foreach ( $ranges as $range ) {
+            if ( is_string( $range ) && '' !== trim( $range ) && cfturnstile_ip_matches( $ip, trim( $range ) ) ) {
+                return true;
+            }
+        }
+        return false;
     };
 
-    // 1. Cloudflare header – trusted if site is known to be behind Cloudflare
-    if ( ! empty( $_SERVER['HTTP_CF_CONNECTING_IP'] ) ) {
-        $ip = sanitize_text_field( trim( wp_unslash( $_SERVER['HTTP_CF_CONNECTING_IP'] ) ) );
-        if ( filter_var( $ip, FILTER_VALIDATE_IP ) ) {
-            return $ip;
-        }
-    }
+    $remote_addr = ( isset( $_SERVER['REMOTE_ADDR'] ) && is_string( $_SERVER['REMOTE_ADDR'] ) )
+        ? sanitize_text_field( trim( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) )
+        : '';
+    $ip = filter_var( $remote_addr, FILTER_VALIDATE_IP ) ? $remote_addr : false;
 
-    // 2. Common proxy headers
-    $proxy_headers = array(
-        'HTTP_X_FORWARDED_FOR',
-        'HTTP_X_REAL_IP',
-        'HTTP_X_CLIENT_IP',
-        'HTTP_CLIENT_IP',
-        'HTTP_X_CLUSTER_CLIENT_IP',
-    );
-
-    foreach ( $proxy_headers as $header ) {
-        if ( empty( $_SERVER[ $header ] ) ) {
-            continue;
-        }
-
-        // Can be a comma-separated list (especially X-Forwarded-For)
-        $ips = explode( ',', wp_unslash( $_SERVER[ $header ] ) );
-        foreach ( $ips as $ip ) {
-            $ip = sanitize_text_field( trim( $ip ) );
-            if ( $is_public_ip( $ip ) ) {
-                return $ip;
+    if ( false !== $ip && $matches_ranges( $ip, $trusted_proxies ) ) {
+        $cf_ip_used = false;
+        if ( $matches_ranges( $ip, $cf_proxies )
+            && isset( $_SERVER['HTTP_CF_CONNECTING_IP'] ) && is_string( $_SERVER['HTTP_CF_CONNECTING_IP'] ) ) {
+            $cf_ip = sanitize_text_field( trim( wp_unslash( $_SERVER['HTTP_CF_CONNECTING_IP'] ) ) );
+            if ( filter_var( $cf_ip, FILTER_VALIDATE_IP ) ) {
+                $ip = $cf_ip;
+                $cf_ip_used = true;
             }
         }
 
-        // If no public IP found, fall back to first valid IP in the header
-        foreach ( $ips as $ip ) {
-            $ip = sanitize_text_field( trim( $ip ) );
-            if ( filter_var( $ip, FILTER_VALIDATE_IP ) ) {
-                return $ip;
+        if ( ! $cf_ip_used
+            && isset( $_SERVER['HTTP_X_FORWARDED_FOR'] ) && is_string( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) {
+            // Walk right to left (closest proxy first) past trusted proxies only.
+            $forwarded_ips = array_reverse( explode( ',', wp_unslash( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) );
+            foreach ( $forwarded_ips as $hop ) {
+                $hop = sanitize_text_field( trim( $hop ) );
+                if ( '' === $hop ) {
+                    continue;
+                }
+                if ( ! filter_var( $hop, FILTER_VALIDATE_IP ) ) {
+                    break;
+                }
+                $ip = $hop;
+                if ( ! $matches_ranges( $hop, $trusted_proxies ) ) {
+                    break;
+                }
             }
         }
     }
 
-    // 3. Fallback to REMOTE_ADDR
-    if ( ! empty( $_SERVER['REMOTE_ADDR'] ) ) {
-        $ip = sanitize_text_field( trim( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) );
-        if ( filter_var( $ip, FILTER_VALIDATE_IP ) ) {
-            return $ip;
-        }
-    }
-
-    return false; // return false if no valid IP found
+    return apply_filters( 'cfturnstile_get_ip', $ip );
 }
 
 /**

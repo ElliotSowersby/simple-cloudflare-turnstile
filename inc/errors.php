@@ -118,6 +118,8 @@ function cfturnstile_error_message($code) {
 			return esc_html__('The response parameter has already been validated before.', 'simple-cloudflare-turnstile');
 		case 'internal-error':
 			return esc_html__('An internal error happened while validating the response. The request can be retried.', 'simple-cloudflare-turnstile');
+		case 'hostname-mismatch':
+			return esc_html__('The verification token hostname is missing or does not match this site. If this site uses additional domains, add them with the cfturnstile_allowed_hostnames filter.', 'simple-cloudflare-turnstile');
 		default:
 			return esc_html__('There was an error with Turnstile response. Please check your keys are correct.', 'simple-cloudflare-turnstile');
 	}

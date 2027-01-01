@@ -216,7 +216,7 @@ function cfturnstile_request_unique_id( $key ) {
  * Checks Turnstile Captcha POST is Valid
  *
  * @param string $postdata
- * @return bool
+ * @return array
  */
 function cfturnstile_check($postdata = "", $form_action = "") {
 
@@ -293,7 +293,48 @@ function cfturnstile_check($postdata = "", $form_action = "") {
 		}
 
 		if($response->success) {
-			$results['success'] = $response->success;
+			// Check the token was issued for this site's hostname (or an allowed one).
+			$normalize_hostname = function ( $host ) {
+				$host = strtolower( rtrim( trim( $host ), '.' ) );
+				if ( '' !== $host && function_exists( 'idn_to_ascii' ) && defined( 'INTL_IDNA_VARIANT_UTS46' ) && defined( 'IDNA_NONTRANSITIONAL_TO_ASCII' ) ) {
+					$ascii = idn_to_ascii( $host, IDNA_NONTRANSITIONAL_TO_ASCII, INTL_IDNA_VARIANT_UTS46 );
+					if ( is_string( $ascii ) && '' !== $ascii ) {
+						$host = $ascii;
+					}
+				}
+				return $host;
+			};
+			$default_hostnames = array();
+			foreach ( array( home_url(), site_url() ) as $site_url_check ) {
+				$host = wp_parse_url( $site_url_check, PHP_URL_HOST );
+				if ( is_string( $host ) && '' !== $host ) {
+					$host = $normalize_hostname( $host );
+					$default_hostnames[] = $host;
+				}
+			}
+			$allowed_hostnames = apply_filters( 'cfturnstile_allowed_hostnames', $default_hostnames );
+			if ( ! is_array( $allowed_hostnames ) ) {
+				$allowed_hostnames = $default_hostnames;
+			}
+			$normalized_allowed = array();
+			foreach ( $allowed_hostnames as $allowed_hostname ) {
+				if ( is_string( $allowed_hostname ) && '' !== trim( $allowed_hostname ) ) {
+					$normalized_allowed[] = $normalize_hostname( $allowed_hostname );
+				}
+			}
+
+			$hostname = ( isset( $response->hostname ) && is_string( $response->hostname ) )
+				? $normalize_hostname( $response->hostname )
+				: '';
+			// Cloudflare's official always-pass test secret always returns example.com.
+			$is_test_hostname = ( '1x0000000000000000000000000000000AA' === $secret && 'example.com' === $hostname );
+
+			if ( '' !== $hostname && ( $is_test_hostname || in_array( $hostname, $normalized_allowed, true ) ) ) {
+				$results['success'] = true;
+			} else {
+				$results['success'] = false;
+				$results['error_code'] = 'hostname-mismatch';
+			}
 		} else {
 			$results['success'] = false;
 		}

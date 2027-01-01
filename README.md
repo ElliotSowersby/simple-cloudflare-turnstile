@@ -207,6 +207,78 @@ add_filter( 'cfturnstile_whitelisted', function ( $whitelisted ) {
 </details>
 
 <details>
+<summary><code>cfturnstile_trusted_proxies</code> — change which reverse proxies are trusted in X-Forwarded-For</summary>
+
+<br>
+
+**Fired in:** [`inc/whitelist.php`](inc/whitelist.php) (`cfturnstile_get_ip()`)
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `$trusted_proxies` | `array` | Cloudflare's published IPv4 and IPv6 CIDR ranges | CIDR strings or exact IPs trusted as proxies in the `X-Forwarded-For` walk. |
+
+`cfturnstile_get_ip()` ignores forwarding headers unless `REMOTE_ADDR` matches one of these entries (for `CF-Connecting-IP`, `REMOTE_ADDR` must additionally be in Cloudflare's published ranges, which custom filter entries cannot override). Non-Cloudflare proxies added here supply the client IP via `X-Forwarded-For`. The filter **replaces** the default list, so merge it to keep Cloudflare's ranges. `/0` entries never match. Returning a non-array falls back to the default list.
+
+```php
+// Add an internal load balancer range while keeping Cloudflare's ranges.
+add_filter( 'cfturnstile_trusted_proxies', function ( $trusted_proxies ) {
+    return array_merge( $trusted_proxies, array( '10.0.0.0/8', '192.0.2.5' ) );
+} );
+```
+
+</details>
+
+<details>
+<summary><code>cfturnstile_get_ip</code> — filter the resolved visitor IP</summary>
+
+<br>
+
+**Fired in:** [`inc/whitelist.php`](inc/whitelist.php) (`cfturnstile_get_ip()`)
+
+| Parameter | Type | Description |
+|---|---|---|
+| `$ip` | `string\|false` | Resolved IP from `REMOTE_ADDR` (or proxy headers behind a trusted proxy), or `false` when `REMOTE_ADDR` is missing or invalid. |
+
+Used for the IP allowlist, the `remoteip` value sent to siteverify, and analytics logging.
+
+```php
+add_filter( 'cfturnstile_get_ip', function ( $ip ) {
+    if ( ! empty( $_SERVER['HTTP_X_MY_PROXY_IP'] ) && is_string( $_SERVER['HTTP_X_MY_PROXY_IP'] ) ) {
+        $candidate = trim( wp_unslash( $_SERVER['HTTP_X_MY_PROXY_IP'] ) );
+        if ( filter_var( $candidate, FILTER_VALIDATE_IP ) ) {
+            return $candidate;
+        }
+    }
+    return $ip;
+} );
+```
+
+</details>
+
+<details>
+<summary><code>cfturnstile_allowed_hostnames</code> — allow extra hostnames in siteverify responses</summary>
+
+<br>
+
+**Fired in:** [`inc/turnstile.php`](inc/turnstile.php) (`cfturnstile_check()`)
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `$hostnames` | `array` | Hostnames of `home_url()` and `site_url()` | Hostnames accepted when Cloudflare returns `success: true`. |
+
+When Cloudflare reports `success: true`, `cfturnstile_check()` compares the response's `hostname` (case-insensitive, trailing dot stripped, converted to Punycode via `idn_to_ascii()` when `intl` IDN support and its UTS46 constants are available) against this list. A mismatch or missing `hostname` sets `success` to `false` and `error_code` to `'hostname-mismatch'`. Comparison is exact; add alternate or www domains here if your forms receive tokens for them. Returning a non-array falls back to the default hostnames.
+
+Cloudflare's official always-pass test secret (`1x0000000000000000000000000000000AA`) always returns `hostname: "example.com"`, so `example.com` is accepted automatically only when that exact test secret is configured.
+
+```php
+add_filter( 'cfturnstile_allowed_hostnames', function ( $hostnames ) {
+    return array_merge( $hostnames, array( 'shop.example.com' ) );
+} );
+```
+
+</details>
+
+<details>
 <summary><code>cfturnstile_wp_login_checks</code> — skip the global WP login check</summary>
 
 <br>
@@ -351,7 +423,7 @@ Pairs with the `cfturnstile-settings-section` action for add-ons that register t
 
 <br>
 
-**Fired in:** [`inc/turnstile.php:346`](inc/turnstile.php#L346), and three times in [`inc/failsafe.php`](inc/failsafe.php) for the reCAPTCHA fallback path.
+**Fired in:** [`inc/turnstile.php:376`](inc/turnstile.php#L376), and three times in [`inc/failsafe.php`](inc/failsafe.php) for the reCAPTCHA fallback path.
 
 | Parameter | Type | Description |
 |---|---|---|
@@ -516,7 +588,7 @@ array(
 );
 ```
 
-Returns `success => true` early — without calling Cloudflare — when the visitor is whitelisted or `cfturnstile_widget_disable` returns `true`. Failsafe mode is handled inside, including the reCAPTCHA fallback.
+Returns `success => true` early — without calling Cloudflare — when the visitor is whitelisted or `cfturnstile_widget_disable` returns `true`. Failsafe mode is handled inside, including the reCAPTCHA fallback. When Cloudflare returns `success: true`, the response `hostname` must match `home_url()` or `site_url()` (or `cfturnstile_allowed_hostnames`); otherwise it returns `success => false` with `error_code => 'hostname-mismatch'`.
 
 ```php
 add_action( 'my_plugin_before_submit', function () {
@@ -540,7 +612,7 @@ add_action( 'my_plugin_before_submit', function () {
 | Function | File | Returns |
 |---|---|---|
 | `cfturnstile_whitelisted()` | [`inc/whitelist.php`](inc/whitelist.php) | `bool` — whether Turnstile should be skipped for this visitor. |
-| `cfturnstile_get_ip()` | [`inc/whitelist.php`](inc/whitelist.php) | `string` — visitor IP, preferring `CF-Connecting-IP`, rejecting private and reserved ranges. |
+| `cfturnstile_get_ip()` | [`inc/whitelist.php`](inc/whitelist.php) | `string\|false` — visitor IP from `REMOTE_ADDR`, `CF-Connecting-IP` (from Cloudflare IPs only), or `X-Forwarded-For` (from proxies in `cfturnstile_trusted_proxies`). |
 | `cfturnstile_failed_message()` | [`inc/errors.php`](inc/errors.php) | `string` — the configured error message, or the translated default. |
 | `cfturnstile_error_message( $code )` | [`inc/errors.php`](inc/errors.php) | `string` — human-readable text for a Cloudflare error code. |
 | `cfturnstile_is_cloudflare_down()` | [`inc/failsafe.php`](inc/failsafe.php) | `bool` — whether failsafe mode should engage. |
