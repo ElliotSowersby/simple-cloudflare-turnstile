@@ -18,11 +18,7 @@ function cfturnstile_log($response, $results, $form_action = '') {
 		// Get Values
 		$error_code = isset($results['error_code']) ? cfturnstile_normalize_debug_log_error($results['error_code']) : '';
 		// Success Yes or No
-		if(is_object($response) && !empty($response->success)) {
-			$success = true;
-		} else {
-			$success = false;
-		}
+		$success = ! empty( $results['success'] );
 		// Add to log
 		$cfturnstile_log[] = array(
 			'date' => current_time('mysql'),

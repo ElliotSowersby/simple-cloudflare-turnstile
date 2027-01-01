@@ -457,6 +457,7 @@ function cfturnstile_render_debug_log_section() {
 			echo '- <strong>bad-request:</strong> ' . cfturnstile_error_message('bad-request') . '<br />';
 			echo '- <strong>timeout-or-duplicate:</strong> ' . cfturnstile_error_message('timeout-or-duplicate') . '<br />';
 			echo '- <strong>internal-error:</strong> ' . cfturnstile_error_message('internal-error') . '<br />';
+			echo '- <strong>hostname-mismatch:</strong> ' . cfturnstile_error_message('hostname-mismatch') . '<br />';
 			echo '</div>';
 		} else {
 			echo '<textarea id="cfturnstile-debug-log-text" readonly style="position:absolute; left:-9999px; top:-9999px;"></textarea>';
