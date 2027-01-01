@@ -57,6 +57,18 @@ function cfturnstile_field_reset() {
 	cfturnstile_field_show('#wp-submit', 'turnstileWPCallback', 'wordpress-reset', '-' . wp_rand());
 }
 
+/**
+ * Keep the "Flexible" widget inside the login form on wp-login.php.
+ *
+ * Cloudflare never makes it narrower than 300px, but the form is only 270px wide inside its padding.
+ * The margins centre it, and are 0 once there is room. Added to the "login" stylesheet with the
+ * weight of one class, so it beats ".login *" there but a site's own CSS still wins.
+ */
+add_action( 'login_enqueue_scripts', 'cfturnstile_login_flexible_styles' );
+function cfturnstile_login_flexible_styles() {
+	wp_add_inline_style( 'login', '.cf-turnstile:where([data-size="flexible"]) { margin-left: min(0px, calc(50% - 150px)); margin-right: min(0px, calc(50% - 150px)); }' );
+}
+
 /*
  * WP Login Check
  */
