@@ -222,7 +222,7 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 - Fix: Fixed no error message being shown on the "Ultimate Member" register and password reset forms when the Turnstile check failed.
 - Security: Fixed the "WooCommerce Register" check being skipped for a registration form request that included a checkout field, or that was sent to admin-ajax.php or xmlrpc.php. Thanks to Shu Takahashi and Patchstack.
 - Security: Fixed the "WordPress Comment" check being skipped with wpDiscuz active, for a comment sent to wp-comments-post.php, or sent to wpDiscuz with its action in the URL. Thanks to Shu Takahashi and Patchstack.
-- Security: Fixed one solved Turnstile token being accepted for several submissions, instead of one repeat, when they were sent at the same moment. This affected "Forminator" forms, the "Easy Digital Downloads" checkout and the "MemberPress" signup form.
+- Security: Fixed one solved Turnstile token being accepted for several submissions, instead of one repeat, when they were sent at the same moment. This affected "Forminator" forms, the "Easy Digital Downloads" checkout and the "MemberPress" signup form. Thanks to Javan Rasokat.
 
 = Version 1.46.0 - 23rd December 2026 =
 - New: Added integration for the "Ninja Forms" plugin.
