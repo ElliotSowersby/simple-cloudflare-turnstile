@@ -386,6 +386,11 @@ if (!empty(get_option('cfturnstile_key')) && !empty(get_option('cfturnstile_secr
 		if (cft_is_plugin_active('ws-form/ws-form.php') || cft_is_plugin_active('ws-form-pro/ws-form.php')) {
 			include_once(plugin_dir_path(__FILE__) . 'inc/integrations/forms/ws-form.php');
 		}
+
+		// Ultimate Addons for Elementor Forms
+		if (cft_is_plugin_active('ultimate-elementor/ultimate-elementor.php')) {
+			include(plugin_dir_path(__FILE__) . 'inc/integrations/forms/ultimate-addons-elementor.php');
+		}
 	}
 
 }
